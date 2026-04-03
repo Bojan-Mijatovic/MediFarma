@@ -1,7 +1,15 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'farmaci' },
+  { path: '', pathMatch: 'full', redirectTo: 'prescrizioni' },
+  {
+    path: 'prescrizioni',
+    loadComponent: () => import('./features/prescriptions/prescription-list.component').then((m) => m.PrescriptionListComponent),
+  },
+  {
+    path: 'prescrizioni/nuova',
+    loadComponent: () => import('./features/prescriptions/prescription-form.component').then((m) => m.PrescriptionFormComponent),
+  },
   {
     path: 'magazzino',
     loadComponent: () => import('./features/stock/stock.component').then((m) => m.StockComponent),

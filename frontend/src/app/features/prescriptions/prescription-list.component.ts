@@ -31,7 +31,7 @@ import { PrescriptionApiService } from './prescription-api.service';
           @for (p of prescriptions(); track p.id) {
             <tr>
               <td><b>{{ p.id }}</b></td>
-              <td>{{ p.issuedAt | date: 'MM/dd/yyyy HH:mm' }}</td>
+              <td>{{ p.issuedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
               <td>{{ p.patientName }}</td>
               <td>{{ drugNames(p) }}</td>
               <td><span [class]="'chip ' + p.status.toLowerCase()">{{ statusLabel(p.status) }}</span></td>

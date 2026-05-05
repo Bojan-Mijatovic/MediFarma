@@ -11,6 +11,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/prescriptions/prescription-form.component').then((m) => m.PrescriptionFormComponent),
   },
   {
+    path: 'erogazione/:id',
+    loadComponent: () => import('./features/dispensing/dispensing.component').then((m) => m.DispensingComponent),
+  },
+  {
     path: 'magazzino',
     loadComponent: () => import('./features/stock/stock.component').then((m) => m.StockComponent),
   },

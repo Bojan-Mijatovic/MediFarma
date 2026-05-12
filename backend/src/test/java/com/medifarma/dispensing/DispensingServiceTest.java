@@ -46,6 +46,14 @@ class DispensingServiceTest {
     }
 
     @Test
+    void neverUsesAnExpiredLot() {
+        // Metformina: L-MF2601 expired on 2026-10-31.
+        DispensingView d = service.dispense(prescribe("012345016", 2));
+        assertThat(d.lines()).extracting(DispensingView.Line::lotNumber).containsExactly("L-MF2604");
+        assertThat(stock("L-MF2601")).isEqualTo(6);
+    }
+
+    @Test
     void aPrescriptionIsDispensedOnce() {
         service.dispense("RX-2026-00031");
         assertThatThrownBy(() -> service.dispense("RX-2026-00031")).isInstanceOf(ConflictException.class);

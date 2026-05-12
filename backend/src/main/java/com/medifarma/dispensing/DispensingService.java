@@ -17,7 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Hands out a prescription from stock, lot by lot in FEFO order (first expired, first out).
+ * Hands out a prescription from stock, lot by lot in FEFO order (first expired, first out). Expired lots are never
+ * used.
  */
 @Service
 public class DispensingService {
@@ -45,6 +46,7 @@ public class DispensingService {
         for (PrescriptionItem item : rx.getItems()) {
             int missing = item.getPacks();
             List<Lot> usable = lots.findByAicOrderByExpiryAscIdAsc(item.getAic()).stream()
+                    .filter(l -> !l.isExpiredOn(today))
                     .filter(l -> l.getQuantity() > 0)
                     .toList();
             for (Lot lot : usable) {

@@ -54,6 +54,13 @@ class DispensingServiceTest {
     }
 
     @Test
+    void notEnoughPacksIsAConflictAndNothingIsHandedOut() {
+        // Amoxicillina: 3 packs in stock.
+        String id = prescribe("045678012", 5);
+        assertThatThrownBy(() -> service.dispense(id)).isInstanceOf(ConflictException.class).hasMessageContaining("3 of 5");
+    }
+
+    @Test
     void aPrescriptionIsDispensedOnce() {
         service.dispense("RX-2026-00031");
         assertThatThrownBy(() -> service.dispense("RX-2026-00031")).isInstanceOf(ConflictException.class);

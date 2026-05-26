@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Hands out a prescription from stock, lot by lot in FEFO order (first expired, first out). Expired lots are never
- * used.
+ * used. All or nothing: when a drug has too few packs, no lot is touched.
  */
 @Service
 public class DispensingService {
@@ -56,6 +56,9 @@ public class DispensingService {
                 lots.save(lot);
                 lines.add(new DispensedLine(item.getAic(), lot.getLotNumber(), packs));
                 missing -= packs;
+            }
+            if (missing > 0) {
+                throw new ConflictException("stock: not enough packs of " + drug(item.getAic()).getName() + " (" + (item.getPacks() - missing) + " of " + item.getPacks() + ")");
             }
         }
         rx.dispensed();

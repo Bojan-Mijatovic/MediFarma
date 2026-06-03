@@ -59,14 +59,14 @@ interface Row {
       <table class="table" id="items-table">
         <thead><tr><th>Farmaco</th><th>Dose</th><th>Frequenza</th><th class="num">Giorni</th><th class="num">Confezioni</th><th></th></tr></thead>
         <tbody>
-          @for (row of rows(); track row.rowId; let i = $index) {
+          @for (row of rows(); track row.rowId) {
             <tr>
               <td><b>{{ row.name }}</b></td>
               <td><input type="text" [name]="'dose-' + row.rowId" [(ngModel)]="row.dose" /></td>
               <td><input type="text" [name]="'frequency-' + row.rowId" [(ngModel)]="row.frequency" /></td>
               <td class="num"><input class="small" type="number" min="1" [name]="'days-' + row.rowId" [(ngModel)]="row.days" /></td>
               <td class="num"><input class="small" type="number" min="1" [name]="'packs-' + row.rowId" [(ngModel)]="row.packs" /></td>
-              <td><button type="button" class="btn-text remove" (click)="remove(i)">Rimuovi</button></td>
+              <td><button type="button" class="btn-text remove" (click)="remove(row)">Rimuovi</button></td>
             </tr>
           } @empty {
             <tr><td colspan="6" class="muted">Nessun farmaco.</td></tr>
@@ -130,8 +130,8 @@ export class PrescriptionFormComponent {
     this.drugs.set([]);
   }
 
-  remove(index: number): void {
-    this.items.update((list) => list.filter((_, j) => j !== index));
+  remove(row: Row): void {
+    this.items.update((list) => list.filter((x) => x.rowId !== row.rowId));
   }
 
   canIssue(): boolean {

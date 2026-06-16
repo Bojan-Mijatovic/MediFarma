@@ -15,6 +15,7 @@ public record PrescriptionView(
         String prescriber,
         String status,
         LocalDateTime issuedAt,
+        boolean warningsAcknowledged,
         List<Item> items) {
 
     public record Item(String aic, String name, String dose, String frequency, int days, int packs) {}

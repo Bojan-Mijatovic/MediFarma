@@ -40,6 +40,8 @@ public class Prescription {
     private String status;
     @Column(name = "issued_at")
     private LocalDateTime issuedAt;
+    @Column(name = "warnings_acknowledged")
+    private boolean warningsAcknowledged;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "prescription_items", joinColumns = @JoinColumn(name = "prescription_id"))
@@ -48,7 +50,7 @@ public class Prescription {
 
     protected Prescription() {}
 
-    static Prescription issue(String id, PatientInfo p, String prescriber, List<PrescriptionItem> items, LocalDateTime now) {
+    static Prescription issue(String id, PatientInfo p, String prescriber, List<PrescriptionItem> items, boolean acknowledged, LocalDateTime now) {
         Prescription rx = new Prescription();
         rx.id = id;
         rx.patientId = p.id();
@@ -59,18 +61,23 @@ public class Prescription {
         rx.prescriber = prescriber.trim();
         rx.status = EMESSA;
         rx.issuedAt = now;
+        rx.warningsAcknowledged = acknowledged;
         rx.items = new ArrayList<>(items);
         return rx;
     }
 
     /** Dispensed by the pharmacy (DispensingService). */
     public void dispensed() {
-        if (!EMESSA.equals(status)) throw new ConflictException("status: only a prescription " + EMESSA + " can be dispensed (" + id + " is " + status + ")");
+        requireIssued("dispensed");
         status = DISPENSATA;
     }
 
     void cancel() {
         status = ANNULLATA;
+    }
+
+    private void requireIssued(String what) {
+        if (!EMESSA.equals(status)) throw new ConflictException("status: only a prescription " + EMESSA + " can be " + what + " (" + id + " is " + status + ")");
     }
 
     public String getId() { return id; }
@@ -82,5 +89,6 @@ public class Prescription {
     public String getPrescriber() { return prescriber; }
     public String getStatus() { return status; }
     public LocalDateTime getIssuedAt() { return issuedAt; }
+    public boolean isWarningsAcknowledged() { return warningsAcknowledged; }
     public List<PrescriptionItem> getItems() { return items; }
 }

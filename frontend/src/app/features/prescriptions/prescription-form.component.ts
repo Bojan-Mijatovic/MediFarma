@@ -4,9 +4,10 @@ import { RouterLink } from '@angular/router';
 import { Subject, debounceTime, switchMap } from 'rxjs';
 import { apiErrors } from '../../core/http/api-errors';
 import { PatientPickerComponent } from '../../shared/components/patient-picker/patient-picker.component';
-import { Drug, PatientInfo, PrescriptionView } from '../../shared/models/farma.models';
+import { Drug, PatientInfo, PrescriptionView, SafetyCheck } from '../../shared/models/farma.models';
 import { DrugApiService } from '../drugs/drug-api.service';
 import { PrescriptionApiService } from './prescription-api.service';
+import { WarningsPanelComponent } from './warnings/warnings-panel.component';
 
 /** One drug of the prescription being written. */
 interface Row {
@@ -22,7 +23,7 @@ interface Row {
 @Component({
   selector: 'app-prescription-form',
   standalone: true,
-  imports: [FormsModule, RouterLink, PatientPickerComponent],
+  imports: [FormsModule, RouterLink, PatientPickerComponent, WarningsPanelComponent],
   template: `
     <section class="card">
       <div class="toolbar">
@@ -74,6 +75,8 @@ interface Row {
         </tbody>
       </table>
 
+      <app-warnings-panel [check]="check()" [acknowledged]="acknowledged" (acknowledgedChange)="acknowledged = $event" />
+
       <div class="form-actions">
         <button type="button" class="btn-primary" id="issue-prescription" [disabled]="!canIssue()" (click)="issue()">EMETTI</button>
       </div>
@@ -99,12 +102,14 @@ export class PrescriptionFormComponent {
   private nextRow = 1;
 
   prescriber = '';
+  acknowledged = false;
   readonly patient = signal<PatientInfo | null>(null);
   readonly items = signal<Row[]>([]);
   /** Rows as shown: by drug name. */
   readonly rows = computed(() => [...this.items()].sort((a, b) => a.name.localeCompare(b.name)));
   readonly drugText = signal('');
   readonly drugs = signal<Drug[]>([]);
+  readonly check = signal<SafetyCheck | null>(null);
   readonly issued = signal<PrescriptionView | null>(null);
   readonly errors = signal<string[]>([]);
 
@@ -116,6 +121,7 @@ export class PrescriptionFormComponent {
 
   onPatient(p: PatientInfo | null): void {
     this.patient.set(p);
+    this.runCheck();
   }
 
   onDrugInput(value: string): void {
@@ -128,6 +134,7 @@ export class PrescriptionFormComponent {
     this.items.update((list) => [...list, { rowId: this.nextRow++, aic: d.aic, name: d.name, dose: '1 compressa', frequency: '1 volta al giorno', days: 30, packs: 1 }]);
     this.drugText.set('');
     this.drugs.set([]);
+    this.runCheck();
   }
 
   remove(row: Row): void {
@@ -135,22 +142,37 @@ export class PrescriptionFormComponent {
   }
 
   canIssue(): boolean {
-    return this.patient() !== null && this.prescriber.trim() !== '' && this.items().length > 0;
+    const highWarnings = (this.check()?.warnings ?? []).some((w) => w.severity === 'ALTA');
+    return this.patient() !== null && this.prescriber.trim() !== '' && this.items().length > 0 && (!highWarnings || this.acknowledged);
   }
 
   issue(): void {
     const p = this.patient();
     if (!p || !this.canIssue()) return;
     const items = this.items().map(({ aic, dose, frequency, days, packs }) => ({ aic, dose, frequency, days: Number(days), packs: Number(packs) }));
-    this.api.issue({ patientId: p.id, prescriber: this.prescriber.trim(), items }).subscribe({
+    this.api.issue({ patientId: p.id, prescriber: this.prescriber.trim(), acknowledgeWarnings: this.acknowledged, items }).subscribe({
       next: (rx) => {
         this.issued.set(rx);
         this.errors.set([]);
         this.items.set([]);
+        this.check.set(null);
+        this.acknowledged = false;
         this.patient.set(null);
         this.picker?.clear();
       },
       error: (e) => this.errors.set(apiErrors(e)),
     });
+  }
+
+  /** Asks the backend for the checks of the current patient and drugs (nothing to check without both). */
+  private runCheck(): void {
+    const p = this.patient();
+    const aics = this.items().map((i) => i.aic);
+    this.acknowledged = false;
+    if (!p || !aics.length) {
+      this.check.set(null);
+      return;
+    }
+    this.api.check(p.id, aics).subscribe({ next: (c) => this.check.set(c), error: (e) => this.errors.set(apiErrors(e)) });
   }
 }

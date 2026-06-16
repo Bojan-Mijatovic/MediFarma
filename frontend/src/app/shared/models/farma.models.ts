@@ -67,6 +67,7 @@ export interface PrescriptionView {
 export interface PrescriptionRequest {
   patientId: number;
   prescriber: string;
+  acknowledgeWarnings: boolean;
   items: { aic: string; dose: string; frequency: string; days: number; packs: number }[];
 }
 

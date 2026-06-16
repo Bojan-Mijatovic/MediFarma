@@ -28,7 +28,7 @@ class DispensingServiceTest {
     LotRepository lots;
 
     private String prescribe(String aic, int packs) {
-        return prescriptions.issue(new PrescriptionRequest(1L, "Dr. Marco Fumagalli",
+        return prescriptions.issue(new PrescriptionRequest(1L, "Dr. Marco Fumagalli", false,
                 List.of(new PrescriptionRequest.Item(aic, "1 compressa", "1 volta al giorno", 30, packs)))).id();
     }
 

@@ -21,9 +21,10 @@ public class InteractionRule {
 
     protected InteractionRule() {}
 
-    /** Whether the rule is about these two ingredients. */
+    /** Whether the rule is about these two ingredients, in either order. */
     public boolean matches(String first, String second) {
-        return ingredientA.equalsIgnoreCase(first) && ingredientB.equalsIgnoreCase(second);
+        return (ingredientA.equalsIgnoreCase(first) && ingredientB.equalsIgnoreCase(second))
+                || (ingredientA.equalsIgnoreCase(second) && ingredientB.equalsIgnoreCase(first));
     }
 
     public Long getId() { return id; }

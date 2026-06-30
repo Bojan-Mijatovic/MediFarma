@@ -24,5 +24,7 @@ class SafetyServiceTest {
     void interactionsAreFoundInEitherOrder() {
         assertThat(service.check(new SafetyRequest(1L, List.of(WARFARIN, IBUPROFENE))).warnings())
                 .extracting(Warning::type, Warning::severity).containsExactly(org.assertj.core.groups.Tuple.tuple("INTERAZIONE", Warning.ALTA));
+        assertThat(service.check(new SafetyRequest(1L, List.of(IBUPROFENE, WARFARIN, RAMIPRIL))).warnings())
+                .extracting(Warning::severity).containsExactly(Warning.ALTA, Warning.MEDIA);
     }
 }

@@ -1,17 +1,27 @@
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { WARNING_TYPE } from '../../../core/i18n/labels';
 import { SafetyCheck } from '../../../shared/models/farma.models';
 
 /**
- * The checks of the prescription being written: the warnings. ALTA warnings need the prescriber's acknowledgement before EMETTI.
+ * The checks of the prescription being written: the patient's kidney function (eGFR from the MediLab creatinine)
+ * and the warnings. ALTA warnings need the prescriber's acknowledgement before EMETTI.
  */
 @Component({
   selector: 'app-warnings-panel',
   standalone: true,
-  imports: [],
+  imports: [DatePipe, DecimalPipe],
   template: `
     @if (check; as c) {
       <div class="panel" id="warnings-panel">
+        <div class="kidney" id="renal-function">
+          @if (c.egfr !== null) {
+            eGFR <b id="egfr">{{ c.egfr }}</b> mL/min/1,73 m² · creatinina {{ c.creatinine | number: '1.0-2' : 'it' }} {{ c.creatinineUnit }}
+            (MediLab, {{ c.creatinineDate | date: 'dd/MM/yyyy' }})
+          } @else {
+            <span class="muted">Funzione renale non disponibile</span>
+          }
+        </div>
         @if (c.warnings.length) {
           <ul class="warnings">
             @for (w of c.warnings; track $index) {

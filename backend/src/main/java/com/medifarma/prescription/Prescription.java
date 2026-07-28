@@ -40,6 +40,8 @@ public class Prescription {
     private String status;
     @Column(name = "issued_at")
     private LocalDateTime issuedAt;
+    /** The eGFR the renal check used when the prescription was issued (null: no creatinine in MediLab). */
+    private Integer egfr;
     @Column(name = "warnings_acknowledged")
     private boolean warningsAcknowledged;
 
@@ -50,7 +52,7 @@ public class Prescription {
 
     protected Prescription() {}
 
-    static Prescription issue(String id, PatientInfo p, String prescriber, List<PrescriptionItem> items, boolean acknowledged, LocalDateTime now) {
+    static Prescription issue(String id, PatientInfo p, String prescriber, List<PrescriptionItem> items, Integer egfr, boolean acknowledged, LocalDateTime now) {
         Prescription rx = new Prescription();
         rx.id = id;
         rx.patientId = p.id();
@@ -61,6 +63,7 @@ public class Prescription {
         rx.prescriber = prescriber.trim();
         rx.status = EMESSA;
         rx.issuedAt = now;
+        rx.egfr = egfr;
         rx.warningsAcknowledged = acknowledged;
         rx.items = new ArrayList<>(items);
         return rx;
@@ -89,6 +92,7 @@ public class Prescription {
     public String getPrescriber() { return prescriber; }
     public String getStatus() { return status; }
     public LocalDateTime getIssuedAt() { return issuedAt; }
+    public Integer getEgfr() { return egfr; }
     public boolean isWarningsAcknowledged() { return warningsAcknowledged; }
     public List<PrescriptionItem> getItems() { return items; }
 }

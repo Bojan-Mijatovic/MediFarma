@@ -26,7 +26,7 @@ import { PrescriptionApiService } from './prescription-api.service';
       @if (message()) { <div class="alert success" id="prescription-message">{{ message() }}</div> }
       @if (errors().length) { <div class="alert error" id="prescription-errors">@for (e of errors(); track e) { <div>{{ e }}</div> }</div> }
       <table class="table" id="prescriptions-table">
-        <thead><tr><th>Prescrizione</th><th>Data</th><th>Paziente</th><th>Farmaci</th><th>Stato</th><th></th></tr></thead>
+        <thead><tr><th>Prescrizione</th><th>Data</th><th>Paziente</th><th>Farmaci</th><th class="num">eGFR</th><th>Stato</th><th></th></tr></thead>
         <tbody>
           @for (p of prescriptions(); track p.id) {
             <tr>
@@ -34,6 +34,7 @@ import { PrescriptionApiService } from './prescription-api.service';
               <td>{{ p.issuedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
               <td>{{ p.patientName }}</td>
               <td>{{ drugNames(p) }}</td>
+              <td class="num">{{ p.egfr ?? '–' }}</td>
               <td><span [class]="'chip ' + p.status.toLowerCase()">{{ statusLabel(p.status) }}</span></td>
               <td class="actions">
                 @if (p.status === 'EMESSA') {
@@ -43,7 +44,7 @@ import { PrescriptionApiService } from './prescription-api.service';
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="6" class="muted">Nessuna prescrizione.</td></tr>
+            <tr><td colspan="7" class="muted">Nessuna prescrizione.</td></tr>
           }
         </tbody>
       </table>

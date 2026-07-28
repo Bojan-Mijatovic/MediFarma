@@ -9,6 +9,9 @@ export interface Drug {
   unitPrice: number;
   minStock: number;
   active: boolean;
+  renalReduceBelow: number | null;
+  renalAvoidBelow: number | null;
+  renalNote: string | null;
 }
 
 /** A patient of the MediAgenda registry. */

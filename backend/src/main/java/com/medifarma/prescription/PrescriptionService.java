@@ -45,7 +45,7 @@ public class PrescriptionService {
         List<PrescriptionItem> items = request.items().stream()
                 .map(i -> new PrescriptionItem(i.aic(), i.dose().trim(), i.frequency().trim(), i.days(), i.packs()))
                 .toList();
-        return view(prescriptions.save(Prescription.issue(id, patient, request.prescriber(), items, !high.isEmpty(), now)));
+        return view(prescriptions.save(Prescription.issue(id, patient, request.prescriber(), items, check.egfr(), !high.isEmpty(), now)));
     }
 
     @Transactional(readOnly = true)
@@ -79,6 +79,6 @@ public class PrescriptionService {
                 .map(i -> new PrescriptionView.Item(i.getAic(), byAic.get(i.getAic()).getName(), i.getDose(), i.getFrequency(), i.getDays(), i.getPacks()))
                 .toList();
         return new PrescriptionView(p.getId(), p.getPatientId(), p.getFiscalCode(), p.getPatientName(), p.getSex(), p.getBirthDate(),
-                p.getPrescriber(), p.getStatus(), p.getIssuedAt(), p.isWarningsAcknowledged(), items);
+                p.getPrescriber(), p.getStatus(), p.getIssuedAt(), p.getEgfr(), p.isWarningsAcknowledged(), items);
     }
 }

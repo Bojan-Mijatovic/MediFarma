@@ -15,6 +15,7 @@ public record PrescriptionView(
         String prescriber,
         String status,
         LocalDateTime issuedAt,
+        Integer egfr,
         boolean warningsAcknowledged,
         List<Item> items) {
 

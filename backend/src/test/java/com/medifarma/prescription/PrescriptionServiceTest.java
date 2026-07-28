@@ -33,6 +33,16 @@ class PrescriptionServiceTest {
     }
 
     @Test
+    void highWarningsMustBeAcknowledged() {
+        assertThatThrownBy(() -> service.issue(request(9, false, "012345016")))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("Metformina");
+        PrescriptionView rx = service.issue(request(9, true, "012345016"));
+        assertThat(rx.warningsAcknowledged()).isTrue();
+        assertThat(rx.egfr()).isBetween(26, 30);
+    }
+
+    @Test
     void rejectsAPatientThatIsNotInMediAgenda() {
         assertThatThrownBy(() -> service.issue(request(999, false, "089012010"))).isInstanceOf(BadRequestException.class);
     }

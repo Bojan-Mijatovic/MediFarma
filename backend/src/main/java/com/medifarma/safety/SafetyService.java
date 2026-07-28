@@ -10,18 +10,20 @@ import java.util.Comparator;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** The checks of a prescription: interactions between its drugs. */
+/** The checks of a prescription: interactions between its drugs and the renal dose rules for the patient. */
 @Service
 public class SafetyService {
 
     private final MediAgendaClient mediAgenda;
     private final DrugRepository drugs;
     private final InteractionRuleRepository rules;
+    private final RenalCheckService renal;
 
-    public SafetyService(MediAgendaClient mediAgenda, DrugRepository drugs, InteractionRuleRepository rules) {
+    public SafetyService(MediAgendaClient mediAgenda, DrugRepository drugs, InteractionRuleRepository rules, RenalCheckService renal) {
         this.mediAgenda = mediAgenda;
         this.drugs = drugs;
         this.rules = rules;
+        this.renal = renal;
     }
 
     public SafetyCheck check(SafetyRequest request) {
@@ -31,8 +33,10 @@ public class SafetyService {
 
     public SafetyCheck check(PatientInfo patient, List<Drug> list) {
         List<Warning> warnings = new ArrayList<>(interactions(list));
+        RenalCheck kidney = renal.check(patient, list);
+        warnings.addAll(kidney.warnings());
         warnings.sort(Comparator.comparing((Warning w) -> !w.isHigh()));
-        return new SafetyCheck(patient.id(), patient.displayName(), null, null, null, null, warnings);
+        return new SafetyCheck(patient.id(), patient.displayName(), kidney.creatinine(), kidney.creatinineUnit(), kidney.creatinineDate(), kidney.egfr(), warnings);
     }
 
     public PatientInfo patient(Long id) {

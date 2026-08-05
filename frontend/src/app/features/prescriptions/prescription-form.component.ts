@@ -139,6 +139,7 @@ export class PrescriptionFormComponent {
 
   remove(row: Row): void {
     this.items.update((list) => list.filter((x) => x.rowId !== row.rowId));
+    this.runCheck(); // the warnings of the removed drug must go as well
   }
 
   canIssue(): boolean {

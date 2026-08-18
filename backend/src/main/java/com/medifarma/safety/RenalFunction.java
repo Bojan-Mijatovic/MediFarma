@@ -15,8 +15,8 @@ public final class RenalFunction {
      */
     public static int egfr(double creatinineMgDl, int age, String sex) {
         boolean female = "F".equalsIgnoreCase(sex);
-        double kappa = 0.9;
-        double alpha = -0.302;
+        double kappa = female ? 0.7 : 0.9;
+        double alpha = female ? -0.241 : -0.302;
         double ratio = creatinineMgDl / kappa;
         double value = 142
                 * Math.pow(Math.min(ratio, 1), alpha)

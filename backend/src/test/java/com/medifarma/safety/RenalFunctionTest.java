@@ -10,6 +10,8 @@ class RenalFunctionTest {
     void ckdEpi2021ForAManAndAWoman() {
         // Reference values of the CKD-EPI 2021 equation.
         assertThat(RenalFunction.egfr(1.0, 50, "M")).isEqualTo(92);
+        assertThat(RenalFunction.egfr(1.0, 50, "F")).isEqualTo(69);
+        assertThat(RenalFunction.egfr(0.7, 40, "F")).isEqualTo(112);
     }
 
     @Test

@@ -55,4 +55,12 @@ class SafetyServiceTest {
         assertThat(service.check(new SafetyRequest(1L, List.of(IBUPROFENE, WARFARIN, RAMIPRIL))).warnings())
                 .extracting(Warning::severity).containsExactly(Warning.ALTA, Warning.MEDIA);
     }
+
+    @Test
+    void withoutACreatinineTheRenalCheckIsSkippedNotFailed() {
+        // Ferrari Giulia has no validated creatinine in MediLab.
+        SafetyCheck check = service.check(new SafetyRequest(4L, List.of(METFORMINA, PARACETAMOLO)));
+        assertThat(check.egfr()).isNull();
+        assertThat(check.warnings()).extracting(Warning::type).containsExactly("INFO");
+    }
 }

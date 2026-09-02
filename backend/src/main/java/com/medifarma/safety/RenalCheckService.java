@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 /**
@@ -24,7 +25,11 @@ public class RenalCheckService {
     }
 
     public RenalCheck check(PatientInfo patient, List<Drug> drugs) {
-        LabValue creatinine = mediLab.latestCreatinine(patient.fiscalCode()).get();
+        Optional<LabValue> latest = mediLab.latestCreatinine(patient.fiscalCode());
+        if (latest.isEmpty()) {
+            return new RenalCheck(null, null, null, null, List.of(Warning.info("Nessuna creatinina validata in MediLab: controllo renale non eseguito.")));
+        }
+        LabValue creatinine = latest.get();
         // MediLab reports creatinine in µmol/L (its results API, LAB-14); CKD-EPI needs mg/dL.
         double mgDl = creatinine.value().doubleValue() / RenalFunction.UMOL_PER_MG;
         int egfr = RenalFunction.egfr(mgDl, age(patient.birthDate()), patient.sex());

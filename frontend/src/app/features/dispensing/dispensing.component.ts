@@ -30,7 +30,7 @@ import { DispensingApiService } from './dispensing-api.service';
           </tbody>
         </table>
         <div class="form-actions">
-          <button type="button" class="btn-primary" id="dispense" [disabled]="p.status !== 'EMESSA'" (click)="dispense(p)">EROGA</button>
+          <button type="button" class="btn-primary" id="dispense" [disabled]="busy() || p.status !== 'EMESSA'" (click)="dispense(p)">EROGA</button>
         </div>
       }
       @for (d of dispensings(); track d.id) {
@@ -57,6 +57,9 @@ export class DispensingComponent {
   }
 
   dispense(p: PrescriptionView): void {
+    // A double click must not send two requests: the second one would hand the drugs out again.
+    if (this.busy()) return;
+    this.busy.set(true);
     this.api.dispense(p.id).subscribe({
       next: (d) => {
         this.dispensings.update((list) => [d, ...list]);

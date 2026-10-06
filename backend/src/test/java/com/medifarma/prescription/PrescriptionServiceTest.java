@@ -46,4 +46,10 @@ class PrescriptionServiceTest {
     void rejectsAPatientThatIsNotInMediAgenda() {
         assertThatThrownBy(() -> service.issue(request(999, false, "089012010"))).isInstanceOf(BadRequestException.class);
     }
+
+    @Test
+    void aDispensedPrescriptionCannotBeCancelled() {
+        assertThatThrownBy(() -> service.cancel("RX-2026-00028")).isInstanceOf(ConflictException.class);
+        assertThat(service.cancel("RX-2026-00031").status()).isEqualTo(Prescription.ANNULLATA);
+    }
 }

@@ -76,6 +76,7 @@ public class Prescription {
     }
 
     void cancel() {
+        requireIssued("cancelled");
         status = ANNULLATA;
     }
 

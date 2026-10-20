@@ -15,4 +15,9 @@ export class DrugApiService {
   stock(): Observable<StockRow[]> {
     return this.http.get<StockRow[]>(`${API}/stock`);
   }
+
+  /** Lots with packs left that expire within `days` days (or have expired). */
+  expiring(days: number): Observable<StockRow[]> {
+    return this.http.get<StockRow[]>(`${API}/stock/expiring`, { params: { days } });
+  }
 }

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { StockRow } from '../../shared/models/farma.models';
 import { DrugApiService } from '../drugs/drug-api.service';
 
-/** "Magazzino": usable packs per drug (expired lots do not count) and the lots. */
+/** "Magazzino": usable packs per drug (expired lots do not count) and the lots; optionally only what expires soon. */
 @Component({
   selector: 'app-stock',
   standalone: true,
@@ -13,6 +13,7 @@ import { DrugApiService } from '../drugs/drug-api.service';
     <section class="card">
       <div class="toolbar">
         <h1 class="page-title">Magazzino</h1>
+        <label class="check-row"><input id="only-expiring" type="checkbox" name="expiring" [(ngModel)]="onlyExpiring" (ngModelChange)="load()" /> Solo lotti in scadenza (60 giorni)</label>
       </div>
       <table class="table" id="stock-table">
         <thead><tr><th>Farmaco</th><th class="num">Disponibili</th><th class="num">Scorta minima</th><th>Lotti</th></tr></thead>
@@ -42,6 +43,7 @@ import { DrugApiService } from '../drugs/drug-api.service';
 })
 export class StockComponent {
   private readonly api = inject(DrugApiService);
+  onlyExpiring = false;
   readonly rows = signal<StockRow[]>([]);
 
   constructor() {
@@ -49,6 +51,6 @@ export class StockComponent {
   }
 
   load(): void {
-    this.api.stock().subscribe((list) => this.rows.set(list));
+    (this.onlyExpiring ? this.api.expiring(60) : this.api.stock()).subscribe((list) => this.rows.set(list));
   }
 }

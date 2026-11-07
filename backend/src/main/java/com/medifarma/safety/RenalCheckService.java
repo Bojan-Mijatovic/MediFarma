@@ -30,8 +30,12 @@ public class RenalCheckService {
             return new RenalCheck(null, null, null, null, List.of(Warning.info("Nessuna creatinina validata in MediLab: controllo renale non eseguito.")));
         }
         LabValue creatinine = latest.get();
-        // MediLab reports creatinine in µmol/L (its results API, LAB-14); CKD-EPI needs mg/dL.
-        double mgDl = creatinine.value().doubleValue() / RenalFunction.UMOL_PER_MG;
+        // CKD-EPI needs mg/dL. MediLab switched from µmol/L to mg/dL (LAB-18), so convert by the reported unit (FAR-19).
+        Double mgDl = toMgDl(creatinine);
+        if (mgDl == null) {
+            return new RenalCheck(creatinine.value(), creatinine.unit(), creatinine.reportedAt(), null,
+                    List.of(Warning.info("Unità della creatinina non riconosciuta (" + creatinine.unit() + "): controllo renale non eseguito.")));
+        }
         int egfr = RenalFunction.egfr(mgDl, age(patient.birthDate()), patient.sex());
 
         List<Warning> warnings = new ArrayList<>();
@@ -45,6 +49,20 @@ public class RenalCheckService {
             }
         }
         return new RenalCheck(creatinine.value(), creatinine.unit(), creatinine.reportedAt(), egfr, warnings);
+    }
+
+    /** The creatinine in mg/dL, or null when its unit is missing or unknown. */
+    static Double toMgDl(LabValue creatinine) {
+        String unit = creatinine.unit() == null ? "" : creatinine.unit().trim();
+        double value = creatinine.value().doubleValue();
+        if (unit.equalsIgnoreCase("mg/dL")) {
+            return value;
+        }
+        // µmol/L with the micro sign (U+00B5) or the Greek mu (U+03BC), or spelled umol/L.
+        if (unit.equalsIgnoreCase("µmol/L") || unit.equalsIgnoreCase("μmol/L") || unit.equalsIgnoreCase("umol/L")) {
+            return value / RenalFunction.UMOL_PER_MG;
+        }
+        return null;
     }
 
     static int age(LocalDate birthDate) {

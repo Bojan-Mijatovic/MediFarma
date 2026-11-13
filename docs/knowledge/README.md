@@ -12,6 +12,7 @@ Resolved tickets, their root causes and their fixes, one file per component. Sea
 
 ## Documented tickets
 
+- FAR-16: Double click on EROGA dispenses twice ([Erogazione](erogazione.md#far-16-double-click-on-eroga-dispenses-twice), 2026-09-22)
 - FAR-15: Errore 500 in Nuova prescrizione without a creatinine ([Controlli (rene, interazioni)](controlli-rene-interazioni.md#far-15-errore-500-in-nuova-prescrizione-without-a-creatinine), 2026-09-02)
 - FAR-13: Renal warnings for women with normal kidneys ([Controlli (rene, interazioni)](controlli-rene-interazioni.md#far-13-renal-warnings-for-women-with-normal-kidneys), 2026-08-18)
 - FAR-12: Warning of a removed drug stays, EMETTI disabled ([Prescrizioni](prescrizioni.md#far-12-warning-of-a-removed-drug-stays-emetti-disabled), 2026-08-05)

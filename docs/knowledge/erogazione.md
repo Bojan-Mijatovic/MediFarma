@@ -19,6 +19,17 @@ The Erogazione screen hands a prescription out from stock: the user presses EROG
 
 ## Known issues
 
+### FAR-16: Double click on EROGA dispenses twice
+- **Type**: bug
+- **Resolved**: 2026-09-22 by Simone Galli (commit d917824)
+- **Symptom**: on the Erogazione screen (`/erogazione/:id`), a double click on EROGA on a slow afternoon created two dispensings for the same prescription, and the stock ended up 1 pack short.
+- **Search terms**: `Erogazione`, `/erogazione`, `EROGA`, `#dispense`, `doppio click`, `doppio clic`, `erogata due volte`, `due erogazioni`, `giacenza mancante`, `double click dispenses twice`, `duplicate dispensing`, `two dispensings for one prescription`, `stock one pack short`, `button not disabled while request runs`
+- **Root cause**: EROGA was disabled only by `p.status !== 'EMESSA'`, so it stayed enabled while the dispense request was running; a second click sent a second `POST /api/prescriptions/{id}/dispense`, and both requests handed the drugs out. **Confirmed**: commit d917824 ("EROGA stayed enabled while the request was running; two requests handed the drugs out twice") and the resolver's comment on the ticket by Simone Galli. **Assumed** (from reading `DispensingService`, not stated in the ticket or commit): the backend rejects a prescription that is no longer `EMESSA`, but two requests arriving together can both see `EMESSA` before either one commits, so the backend check alone did not stop the duplicate.
+- **Fix**: in `frontend/src/app/features/dispensing/dispensing.component.ts`, `dispense()` returns immediately when `busy()` is true and sets `busy` to true before calling the API (it is reset on success and on error), and the EROGA button is `[disabled]="busy() || p.status !== 'EMESSA'"` (commit d917824). The fix is frontend only.
+- **How to verify**: browser test `e2e/tests/dispensing.smoke.spec.ts` → "erogazione: a double click sends one request" (slow mocked dispense, `dblclick()` on `#dispense`, one request in `dispenseRequests`). In the app: double-click EROGA on `/erogazione/<id>`: only one dispensing appears and the lot quantity drops once.
+- **Prevent recurrence**: the browser test above (added later in commit ba269ac). **Assumed** (not in the ticket or commit): a server-side guard (row lock or optimistic version on the prescription) would also stop duplicates from other clients or retries, since the fix only protects this page.
+- **Related**: FAR-5 (introduced the Erogazione page, commit 2c5da75), FAR-7 below (same dispensing flow)
+
 ### FAR-7: Prescription marked dispensed with only part of the packs
 - **Type**: bug
 - **Resolved**: 2026-05-26 by Valentina Rinaldi (commit 405cba0; ticket closed 2026-11-07)

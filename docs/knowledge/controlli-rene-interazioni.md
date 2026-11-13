@@ -20,6 +20,17 @@ The safety checks of a prescription, shown in the warnings panel of Nuova prescr
 
 ## Known issues
 
+### FAR-13: Renal warnings for women with normal kidneys
+- **Type**: bug
+- **Resolved**: 2026-08-18 by Valentina Rinaldi (commit ffd12e9; ticket closed 2026-11-07)
+- **Symptom**: in Nuova prescrizione (`/prescrizioni/nuova`), female patients with a normal MediLab creatinine got renal ("RENE") warnings such as "eGFR 52: ridurre la dose sotto 60" for Gabapentin. The ward computed an eGFR of 74 for the same patient with the regional calculator. Men were not affected. Found in testing (label `COLLAUDO`).
+- **Search terms**: `RENE`, `ridurre la dose`, `controindicato sotto`, `eGFR`, `eGFR troppo basso`, `eGFR wrong for women`, `eGFR sbagliato donne`, `avviso renale`, `renal warning`, `renal warning with normal creatinine`, `creatinina normale`, `CKD-EPI`, `CKD-EPI 2021`, `kappa 0.7`, `alpha -0.241`, `sex F`, `sesso F`, `Gabapentin`, `Nuova prescrizione`, `/prescrizioni/nuova`, `/api/safety/check`, `RenalFunction.egfr`, `MediLab creatinine`
+- **Root cause**: `RenalFunction.egfr()` used the male CKD-EPI 2021 constants (κ = 0.9, α = -0.302) for every patient; for women only the 1.012 factor was applied, not κ = 0.7 and α = -0.241. The eGFR of women was therefore too low, and drugs with a renal rule (`renal_reduce_below` / `renal_avoid_below`, Flyway V5) raised warnings for healthy kidneys. **Confirmed**: commit ffd12e9 and the comment by Valentina Rinaldi on the ticket ("RenalFunction used κ = 0.9 and α = -0.302 for everyone; the female constants (0.7, -0.241) are applied now").
+- **Fix**: `backend/src/main/java/com/medifarma/safety/RenalFunction.java` now picks κ = 0.7 / α = -0.241 when the sex is `"F"` (0.9 / -0.302 otherwise). `RenalFunctionTest.ckdEpi2021ForAManAndAWoman` adds reference values for women: creatinine 1.0 mg/dL, age 50 → 69; creatinine 0.7 mg/dL, age 40 → 112 (commit ffd12e9).
+- **How to verify**: run `RenalFunctionTest` (`egfr(1.0, 50, "F")` = 69, `egfr(1.0, 50, "M")` = 92). In `/prescrizioni/nuova`, for a female patient with a normal creatinine, the eGFR shown matches a standard CKD-EPI 2021 calculator and Gabapentin raises no "ridurre la dose" warning.
+- **Prevent recurrence**: reference values for both sexes are now in `RenalFunctionTest` (commit ffd12e9). The ticket comment notes the same lesson as LAB-8 in MediLab: the sex comes as `"F"`. Assumed: any other code that branches on the patient's sex should be tested with `"F"` values as well.
+- **Related**: FAR-11 (introduced the renal dose check and `RenalFunction`, commit 73df228), LAB-8 (MediLab, same kind of sex-dependent bug, per the ticket comment)
+
 ### FAR-10: Interaction warfarin + ibuprofene not reported
 - **Type**: bug
 - **Resolved**: 2026-06-30 by Elisa Caruso (commit 004b511; ticket closed 2026-11-07)

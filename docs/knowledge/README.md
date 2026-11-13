@@ -11,6 +11,7 @@ Resolved tickets, their root causes and their fixes, one file per component. Sea
 
 ## Documented tickets
 
+- FAR-8: Rimuovi in Nuova prescrizione removes another drug ([Prescrizioni](prescrizioni.md#far-8-rimuovi-in-nuova-prescrizione-removes-another-drug), 2026-06-03)
 - FAR-7: Prescription marked dispensed with only part of the packs ([Erogazione](erogazione.md#far-7-prescription-marked-dispensed-with-only-part-of-the-packs), 2026-05-26)
 - FAR-6: Erogazione dispensed an expired lot ([Erogazione](erogazione.md#far-6-erogazione-dispensed-an-expired-lot), 2026-05-12)
 - FAR-4: Prescrizioni list shows dates month first ([Prescrizioni](prescrizioni.md#far-4-prescrizioni-list-shows-dates-month-first), 2026-04-15)

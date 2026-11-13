@@ -16,6 +16,17 @@ The Prescrizioni screens list the prescriptions with their date, patient, drugs,
 
 ## Known issues
 
+### FAR-8: Rimuovi in Nuova prescrizione removes another drug
+- **Type**: bug
+- **Resolved**: 2026-06-03 by Simone Galli (commit f667c5a; ticket closed 2026-11-07)
+- **Symptom**: in the Nuova prescrizione form (`/prescrizioni/nuova`), clicking **Rimuovi** on a drug row removed a different drug. Example from the ticket: after adding Warfarin, Ibuprofene and Paracetamolo, Rimuovi on Ibuprofene made Warfarin disappear.
+- **Search terms**: `Rimuovi`, `Nuova prescrizione`, `/prescrizioni/nuova`, `Farmaco`, `items-table`, `remove drug removes wrong row`, `wrong drug removed`, `Rimuovi removes another drug`, `rimuove il farmaco sbagliato`, `sparisce un altro farmaco`, `remove(index)`, `sorted rows index`
+- **Root cause**: the drug table shows the rows sorted by drug name (`rows = computed(() => [...items()].sort(... localeCompare ...))`), but the Rimuovi button passed the row's `$index` in that sorted list to `remove(index)`, which filtered the unsorted `items` list (in the order the drugs were added) by position. So the drug at the same position in the insertion order was removed instead. **Confirmed**: commit f667c5a and the comment by Simone Galli on the ticket ("The rows are shown sorted by name, but remove() used the index of the unsorted list. Rows are removed by their id now.").
+- **Fix**: in `frontend/src/app/features/prescriptions/prescription-form.component.ts` the button calls `remove(row)` and `remove(row: Row)` filters `items` by `rowId` instead of by index; the unused `let i = $index` was dropped from the `@for` (commit f667c5a).
+- **How to verify**: open `/prescrizioni/nuova`, add Warfarin, Ibuprofene and Paracetamolo in that order, click Rimuovi on Ibuprofene: only Ibuprofene disappears and Paracetamolo and Warfarin stay, each with its dose, frequency, days and packs unchanged.
+- **Prevent recurrence**: none mentioned in the ticket or the commit. Assumed: whenever a template shows a derived (sorted or filtered) view of a list, act on rows by a stable id (`rowId`), never by `$index`; a browser test of Rimuovi with more than one drug would catch it.
+- **Related**: FAR-12 (warnings not re-checked after Rimuovi, fixed later in the same `remove()`, commit ec3530d); FAR-3 (introduced the form, commit 003dbc1)
+
 ### FAR-4: Prescrizioni list shows dates month first
 - **Type**: bug
 - **Resolved**: 2026-04-15 by Simone Galli (commit a4c61f7; ticket closed 2026-11-07)

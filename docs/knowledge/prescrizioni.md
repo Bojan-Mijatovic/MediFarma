@@ -12,9 +12,20 @@ The Prescrizioni screens list the prescriptions with their date, patient, drugs,
 - `frontend/src/app/features/prescriptions/prescription-api.service.ts`: HTTP calls to the prescription backend
 - `frontend/src/app/features/prescriptions/warnings/warnings-panel.component.ts`: the safety warnings panel of the form
 
-**People who know it**: Simone Galli (FAR-4, FAR-8, FAR-12), Elisa Caruso (FAR-3, FAR-9), Valentina Rinaldi (FAR-11)
+**People who know it**: Simone Galli (FAR-4, FAR-8, FAR-12), Elisa Caruso (FAR-3, FAR-9, FAR-17), Valentina Rinaldi (FAR-11)
 
 ## Known issues
+
+### FAR-17: A dispensed prescription can be cancelled
+- **Type**: bug
+- **Resolved**: 2026-10-06 by Elisa Caruso (commit ea71ba9; ticket closed as Done)
+- **Symptom**: a prescription that had already been dispensed by the pharmacy (status `DISPENSATA`) could still be cancelled. In the ticket, RX-2026-00019 was dispensed and then cancelled by the ward by mistake: the drugs had been handed out, but the prescription showed **Annullata**.
+- **Search terms**: `Annulla`, `Annullata`, `ANNULLATA`, `DISPENSATA`, `Dispensata`, `EMESSA`, `Prescrizioni`, `/prescrizioni`, `POST /api/prescriptions/{id}/cancel`, `409`, `Conflict`, `only a prescription EMESSA can be cancelled`, `prescrizione erogata annullata`, `annullata dopo l'erogazione`, `dispensed prescription cancelled`, `cancel after dispensing`, `farmaci erogati ma prescrizione annullata`, `Prescription.cancel()`
+- **Root cause**: `Prescription.cancel()` in `backend/src/main/java/com/medifarma/prescription/Prescription.java` set the status to `ANNULLATA` without checking the current status, unlike `dispensed()`, which already called `requireIssued(...)`. So `POST /api/prescriptions/{id}/cancel` accepted a prescription in any status, including `DISPENSATA`. **Confirmed**: commit ea71ba9 and the comment by Elisa Caruso on the ticket ("Prescription.cancel() now requires EMESSA (409 otherwise), like dispensed()."). How the ward reached the cancel on a dispensed prescription is **assumed**: the Annulla button in the Prescrizioni list (`prescription-list.component.ts`) is only shown for `EMESSA` rows, so the likely path is a list loaded before the dispensing (stale page) or a direct call to the API; the ticket does not say.
+- **Fix**: `cancel()` now calls `requireIssued("cancelled")` before setting `ANNULLATA`, so cancelling a prescription that is not `EMESSA` throws a `ConflictException` (HTTP 409, message `status: only a prescription EMESSA can be cancelled (<id> is <status>)`). Test `aDispensedPrescriptionCannotBeCancelled` added to `backend/src/test/java/com/medifarma/prescription/PrescriptionServiceTest.java` (commit ea71ba9).
+- **How to verify**: `POST /api/prescriptions/RX-2026-00028/cancel` (a `DISPENSATA` prescription in the seed data) returns 409 and the prescription stays `DISPENSATA`; `POST /api/prescriptions/RX-2026-00031/cancel` (an `EMESSA` one) returns the prescription with status `ANNULLATA`. The unit test `PrescriptionServiceTest.aDispensedPrescriptionCannotBeCancelled` checks the same.
+- **Prevent recurrence**: none mentioned in the ticket or the commit. Assumed: every status transition of `Prescription` should go through a guard like `requireIssued()`; the same check also blocks cancelling an already `ANNULLATA` prescription twice. Prescriptions such as RX-2026-00019 that were cancelled after dispensing before the fix are not corrected by the commit (assumed: they need a data fix if their status matters).
+- **Related**: FAR-3 (introduced prescriptions and the cancel endpoint, commit 35bd1df); dispensing side of the same status flow: [Erogazione](erogazione.md) (`DispensingService` calls `Prescription.dispensed()`)
 
 ### FAR-12: Warning of a removed drug stays, EMETTI disabled
 - **Type**: bug

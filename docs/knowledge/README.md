@@ -8,10 +8,11 @@ Resolved tickets, their root causes and their fixes, one file per component. Sea
 |---|---|
 | [Controlli (rene, interazioni)](controlli-rene-interazioni.md) | Safety checks of a prescription: drug interactions and renal dose rules, shown in the Nuova prescrizione warnings panel (`POST /api/safety/check`) |
 | [Erogazione](erogazione.md) | Dispensing a prescription from stock, lot by lot in FEFO order (`/erogazione/:id`, `POST /api/prescriptions/{id}/dispense`) |
-| [Prescrizioni](prescrizioni.md) | Prescrizioni list and Nuova prescrizione form (`/prescrizioni`, `/prescrizioni/nuova`) |
+| [Prescrizioni](prescrizioni.md) | Prescrizioni list and Nuova prescrizione form (`/prescrizioni`, `/prescrizioni/nuova`), prescription status and cancellation (`POST /api/prescriptions/{id}/cancel`) |
 
 ## Documented tickets
 
+- FAR-17: A dispensed prescription can be cancelled ([Prescrizioni](prescrizioni.md#far-17-a-dispensed-prescription-can-be-cancelled), 2026-10-06)
 - FAR-16: Double click on EROGA dispenses twice ([Erogazione](erogazione.md#far-16-double-click-on-eroga-dispenses-twice), 2026-09-22)
 - FAR-15: Errore 500 in Nuova prescrizione without a creatinine ([Controlli (rene, interazioni)](controlli-rene-interazioni.md#far-15-errore-500-in-nuova-prescrizione-without-a-creatinine), 2026-09-02)
 - FAR-13: Renal warnings for women with normal kidneys ([Controlli (rene, interazioni)](controlli-rene-interazioni.md#far-13-renal-warnings-for-women-with-normal-kidneys), 2026-08-18)

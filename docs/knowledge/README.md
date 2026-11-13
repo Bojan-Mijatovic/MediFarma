@@ -6,11 +6,13 @@ Resolved tickets, their root causes and their fixes, one file per component. Sea
 
 | Component | Description |
 |---|---|
+| [Controlli (rene, interazioni)](controlli-rene-interazioni.md) | Safety checks of a prescription: drug interactions and renal dose rules, shown in the Nuova prescrizione warnings panel (`POST /api/safety/check`) |
 | [Erogazione](erogazione.md) | Dispensing a prescription from stock, lot by lot in FEFO order (`/erogazione/:id`, `POST /api/prescriptions/{id}/dispense`) |
 | [Prescrizioni](prescrizioni.md) | Prescrizioni list and Nuova prescrizione form (`/prescrizioni`, `/prescrizioni/nuova`) |
 
 ## Documented tickets
 
+- FAR-10: Interaction warfarin + ibuprofene not reported ([Controlli (rene, interazioni)](controlli-rene-interazioni.md#far-10-interaction-warfarin--ibuprofene-not-reported), 2026-06-30)
 - FAR-8: Rimuovi in Nuova prescrizione removes another drug ([Prescrizioni](prescrizioni.md#far-8-rimuovi-in-nuova-prescrizione-removes-another-drug), 2026-06-03)
 - FAR-7: Prescription marked dispensed with only part of the packs ([Erogazione](erogazione.md#far-7-prescription-marked-dispensed-with-only-part-of-the-packs), 2026-05-26)
 - FAR-6: Erogazione dispensed an expired lot ([Erogazione](erogazione.md#far-6-erogazione-dispensed-an-expired-lot), 2026-05-12)

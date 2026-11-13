@@ -13,12 +13,23 @@ The safety checks of a prescription, shown in the warnings panel of Nuova prescr
 - `backend/src/main/java/com/medifarma/safety/RenalCheckService.java`, `RenalFunction.java`, `RenalCheck.java`: renal dose check from the MediLab creatinine
 - `backend/src/main/java/com/medifarma/safety/Warning.java`: a warning (`RENE`, `INTERAZIONE`, `INFO`; `ALTA`, `MEDIA`)
 - `backend/src/main/java/com/medifarma/safety/SafetyController.java`: `POST /api/safety/check { patientId, aics }`
-- `backend/src/test/java/com/medifarma/safety/SafetyServiceTest.java`: unit tests of the interaction check
+- `backend/src/test/java/com/medifarma/safety/SafetyServiceTest.java`: unit tests of the interaction check and of the renal check without a creatinine
 - `backend/src/main/resources/db/migration/V4__interactions.sql`: `interaction_rules` table with the seed rules (warfarin + ibuprofene, warfarin + acido acetilsalicilico, ramipril + ibuprofene, digossina + amoxicillina)
 
 **People who know it**: Elisa Caruso (FAR-9, FAR-10), Valentina Rinaldi (FAR-11, FAR-13), Giorgio Esposito (FAR-15)
 
 ## Known issues
+
+### FAR-15: Errore 500 in Nuova prescrizione without a creatinine
+- **Type**: bug
+- **Resolved**: 2026-09-02 by Giorgio Esposito (commit a3f51c2; ticket closed 2026-11-07)
+- **Symptom**: in Nuova prescrizione (`/prescrizioni/nuova`), for a patient who has never had a blood test in MediLab (no validated creatinine), the warnings panel showed "Errore 500" and nothing could be prescribed for that patient. Patients with a creatinine were not affected. Found in testing (label `COLLAUDO`, priority Highest).
+- **Search terms**: `Errore 500`, `error 500`, `500 Internal Server Error`, `NoSuchElementException`, `No value present`, `Optional.get`, `/api/safety/check`, `Nuova prescrizione`, `/prescrizioni/nuova`, `pannello avvisi`, `warnings panel error`, `impossibile prescrivere`, `cannot prescribe`, `paziente senza creatinina`, `patient without creatinine`, `nessun esame del sangue`, `no blood test`, `Nessuna creatinina validata in MediLab`, `controllo renale non eseguito`, `Funzione renale non disponibile`, `MediLab`, `latestCreatinine`, `RenalCheckService`, `eGFR`
+- **Root cause**: `RenalCheckService.check()` called `.get()` on the `Optional<LabValue>` returned by `MediLabClient.latestCreatinine()`, which is empty when MediLab has no validated creatinine for the patient. The exception made `POST /api/safety/check` fail with HTTP 500, so the warnings panel could not load (assumed: the exception was `NoSuchElementException`, the standard one for `Optional.get()` on an empty value). **Confirmed**: commit a3f51c2 ("The renal check called Optional.get() on an empty result: error 500") and the comment by Giorgio Esposito on the ticket ("RenalCheckService called .get() on an empty Optional").
+- **Fix**: `backend/src/main/java/com/medifarma/safety/RenalCheckService.java` now checks whether the creatinine is present; when it is missing, the renal check is skipped and returns a `RenalCheck` with no creatinine and no eGFR, and one `INFO` warning "Nessuna creatinina validata in MediLab: controllo renale non eseguito." The interaction check still runs. New test `SafetyServiceTest.withoutACreatinineTheRenalCheckIsSkippedNotFailed` (test patient without a creatinine: eGFR null, a single `INFO` warning) (commit a3f51c2).
+- **How to verify**: run `SafetyServiceTest`. In `/prescrizioni/nuova`, pick a patient with no creatinine in MediLab and add a drug: the warnings panel loads without "Errore 500", shows "Funzione renale non disponibile" and the `INFO` warning "Nessuna creatinina validata in MediLab: controllo renale non eseguito.", and the prescription can be issued.
+- **Prevent recurrence**: the unit test now covers a patient without a creatinine (commit a3f51c2). Assumed: other callers of external-system lookups that return `Optional` (MediLab, MediAgenda) should handle the empty case instead of calling `.get()`.
+- **Related**: FAR-11 (introduced the renal dose check and `RenalCheckService`, commit 73df228; linked to this ticket), FAR-13 (another renal check bug, different cause)
 
 ### FAR-13: Renal warnings for women with normal kidneys
 - **Type**: bug

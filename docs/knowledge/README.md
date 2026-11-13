@@ -12,6 +12,7 @@ Resolved tickets, their root causes and their fixes, one file per component. Sea
 
 ## Documented tickets
 
+- FAR-12: Warning of a removed drug stays, EMETTI disabled ([Prescrizioni](prescrizioni.md#far-12-warning-of-a-removed-drug-stays-emetti-disabled), 2026-08-05)
 - FAR-10: Interaction warfarin + ibuprofene not reported ([Controlli (rene, interazioni)](controlli-rene-interazioni.md#far-10-interaction-warfarin--ibuprofene-not-reported), 2026-06-30)
 - FAR-8: Rimuovi in Nuova prescrizione removes another drug ([Prescrizioni](prescrizioni.md#far-8-rimuovi-in-nuova-prescrizione-removes-another-drug), 2026-06-03)
 - FAR-7: Prescription marked dispensed with only part of the packs ([Erogazione](erogazione.md#far-7-prescription-marked-dispensed-with-only-part-of-the-packs), 2026-05-26)

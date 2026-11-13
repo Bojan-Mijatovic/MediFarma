@@ -16,6 +16,17 @@ The Prescrizioni screens list the prescriptions with their date, patient, drugs,
 
 ## Known issues
 
+### FAR-12: Warning of a removed drug stays, EMETTI disabled
+- **Type**: bug
+- **Resolved**: 2026-08-05 by Simone Galli (commit ec3530d; ticket closed 2026-11-07)
+- **Symptom**: in the Nuova prescrizione form (`/prescrizioni/nuova`), after clicking **Rimuovi** on a drug, its warnings stayed in the warnings panel. Example from the ticket: Ibuprofene was removed because of its interaction with Warfarin, but the red `ALTA` "Interazione" warning stayed and **EMETTI** stayed disabled, so the prescription could not be issued. Found in testing (label `COLLAUDO`).
+- **Search terms**: `EMETTI`, `EMETTI disabilitato`, `EMETTI disabled`, `Rimuovi`, `Nuova prescrizione`, `/prescrizioni/nuova`, `Interazione`, `ALTA`, `avviso resta dopo Rimuovi`, `avviso del farmaco rimosso`, `non posso emettere la prescrizione`, `warning stays after removing drug`, `stale warning`, `cannot issue prescription`, `warnings panel not updated`, `warfarin`, `ibuprofene`, `runCheck`, `remove()`
+- **Root cause**: `remove(row)` in `prescription-form.component.ts` removed the row from `items` but did not call `runCheck()`, unlike `add()`. The last safety check result (`check()`) still held the warnings of the removed drug, and `canIssue()` keeps EMETTI disabled while that result contains an `ALTA` warning that is not acknowledged. **Confirmed**: commit ec3530d and the comment by Simone Galli on the ticket ("remove() did not run the checks again. It does now, like add().").
+- **Fix**: `remove(row: Row)` in `frontend/src/app/features/prescriptions/prescription-form.component.ts` now calls `this.runCheck()` after removing the row, so the warnings are requested again from `POST /api/safety/check` for the remaining drugs (and cleared when no drug is left) (commit ec3530d).
+- **How to verify**: open `/prescrizioni/nuova`, choose a patient and a prescriber, add Warfarin and Ibuprofene: the `ALTA` "Interazione" warning appears and EMETTI is disabled. Click Rimuovi on Ibuprofene: the warning disappears and EMETTI is enabled.
+- **Prevent recurrence**: none mentioned in the ticket or the commit. Assumed: every change to the drug list (add, remove, and any future edit of a row that affects the check) must call `runCheck()`; a browser test of Rimuovi followed by the warnings panel and EMETTI state would catch it. Note that `runCheck()` also resets the acknowledgement of `ALTA` warnings, so after a removal the prescriber must acknowledge any remaining `ALTA` warning again (from the code, `acknowledged = false` in `runCheck()`).
+- **Related**: FAR-8 (same `remove()` method, Rimuovi removed the wrong drug, commit f667c5a); FAR-9 (introduced the interaction warnings and the acknowledgement of `ALTA` warnings); FAR-10 (warfarin + ibuprofene interaction, see [Controlli (rene, interazioni)](controlli-rene-interazioni.md#far-10-interaction-warfarin--ibuprofene-not-reported))
+
 ### FAR-8: Rimuovi in Nuova prescrizione removes another drug
 - **Type**: bug
 - **Resolved**: 2026-06-03 by Simone Galli (commit f667c5a; ticket closed 2026-11-07)

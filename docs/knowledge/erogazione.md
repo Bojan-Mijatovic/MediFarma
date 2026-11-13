@@ -19,6 +19,17 @@ The Erogazione screen hands a prescription out from stock: the user presses EROG
 
 ## Known issues
 
+### FAR-7: Prescription marked dispensed with only part of the packs
+- **Type**: bug
+- **Resolved**: 2026-05-26 by Valentina Rinaldi (commit 405cba0; ticket closed 2026-11-07)
+- **Symptom**: on the Erogazione screen, a prescription of 5 packs of Amoxicillina with only 3 packs in stock: pressing EROGA handed out the 3 available packs and the prescription became "Erogata" (`DISPENSATA`) anyway. No error was shown, and the ward never got the other 2 packs. Found in testing (label `COLLAUDO`).
+- **Search terms**: `Erogazione`, `/erogazione`, `EROGA`, `Erogata`, `DISPENSATA`, `Amoxicillina`, `stock: not enough packs of`, `3 of 5`, `409`, `partial dispensing`, `prescription dispensed with missing packs`, `not enough stock still dispensed`, `erogazione parziale`, `confezioni mancanti`, `prescrizione erogata senza tutte le confezioni`, `giacenza insufficiente`
+- **Root cause**: in `DispensingService.dispense`, the loop over usable lots took whatever packs were available and simply ended when the lots ran out; nothing checked whether packs were still missing afterwards, so the method went on to save the dispensing and call `rx.dispensed()` with a partial quantity. **Confirmed**: commit 405cba0 ("With too few packs the available ones were handed out and the prescription was marked DISPENSATA anyway") and the resolver's comment on the ticket by Valentina Rinaldi.
+- **Fix**: after the lot loop of each prescription item, `DispensingService.dispense` throws `ConflictException("stock: not enough packs of <drug> (<available> of <prescribed>)")` when packs are still missing, so the request fails with 409. The method is `@Transactional`, so the lot decrements already made are rolled back, no dispensing is saved and the prescription stays `EMESSA` (all or nothing; the Javadoc says so). Files: `backend/src/main/java/com/medifarma/dispensing/DispensingService.java`, new test `DispensingServiceTest.notEnoughPacksIsAConflictAndNothingIsHandedOut` (commit 405cba0). Rollback is **confirmed** by the resolver's comment ("the transaction rolls back and no lot is touched").
+- **How to verify**: run `DispensingServiceTest.notEnoughPacksIsAConflictAndNothingIsHandedOut` (5 packs of Amoxicillina, AIC 045678012, with 3 in stock → `ConflictException` containing "3 of 5"). In the app: prescribe more packs than Magazzino holds and press EROGA on `/erogazione/<id>`: the request returns 409 with `stock: not enough packs of … (n of m)`, the lot quantities are unchanged and the prescription is still `EMESSA`. **Assumed** (from reading `dispensing.component.ts`, not stated in the ticket or commit): the page shows that message in the error box (`#dispensing-errors`).
+- **Prevent recurrence**: the unit test above. **Assumed** (not in the ticket or commit): the new test only checks the exception, not that lot quantities are unchanged after the rollback; a test asserting the stock afterwards would guard the "no lot is touched" part.
+- **Related**: FAR-5 (introduced dispensing in FEFO order, commit a8ec9b8), FAR-6 below (expired lots excluded, same method; with only expired lots left, FAR-6 now ends in this same `stock: not enough packs` conflict)
+
 ### FAR-6: Erogazione dispensed an expired lot
 - **Type**: bug
 - **Resolved**: 2026-05-12 by Valentina Rinaldi (commit 1b4b2ed; ticket closed 2026-11-07)
